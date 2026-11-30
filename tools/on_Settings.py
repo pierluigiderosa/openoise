@@ -199,11 +199,20 @@ def PtsEmission_keys_traduction():
                         'POWER_P_day' : 'emission/POWER_P/day',
                         'POWER_P_eve' : 'emission/POWER_P/eve',
                         'POWER_P_nig' : 'emission/POWER_P/nig',
+                        'period_pts_gen_freq' : 'emission/period/freq/gen',
+                        'period_pts_day_freq' : 'emission/period/freq/day',
+                        'period_pts_eve_freq' : 'emission/period/freq/eve',
+                        'period_pts_nig_freq' : 'emission/period/freq/nig',
                         }
-                    
+
+    # chiavi delle bande in frequenza (gen/day/eve/nig x 63..8000 Hz)
+    for period in ['GEN', 'DAY', 'EVE', 'NIG']:
+        for band in ['63', '125', '250', '500', '1000', '2000', '4000', '8000']:
+            keys_traduction['POWER_P_' + period + '_' + band] = 'emission/POWER_P_' + period + '_FREQ/f' + band
+
     return keys_traduction
-    
-    
+
+
 def RoadsEmission_keys_traduction():
     keys_traduction =  {'implementation_roads': 'emission/implementation/roads',
                         'period_roads_gen' : 'emission/period/roads/gen',

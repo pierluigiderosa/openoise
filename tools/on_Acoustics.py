@@ -579,6 +579,9 @@ class Diffraction(object):
         # level_diff consider the total distance
         d_recPLUSsource = self.d_recTOdiff+self.d_diffTOsource
         for band in self.level_input:
+            # bande NULL/None (sorgente per frequenza): vengono ignorate
+            if self.level_input[band] is None or self.level_input[band] == None:
+                continue
             level_diff[band] = round(self.level_input[band] - GeometricalAttenuation('spherical',d_recPLUSsource) - attenuation[band],1)
 
 
@@ -733,6 +736,9 @@ class Diffraction3D(object):
         attenuation = self.attenuation()
 
         for band in self.level_input:
+            # bande NULL/None (sorgente per frequenza): vengono ignorate
+            if self.level_input[band] is None or self.level_input[band] == None:
+                continue
             level_diff[band] = round(self.level_input[band] - GeometricalAttenuation('spherical',self.distSUP3D) - attenuation[band],1)
 
         return level_diff

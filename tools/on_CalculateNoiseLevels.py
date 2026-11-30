@@ -110,7 +110,7 @@ def get_levels(settings,source_layer,source_feat):
 
     # POWER_P_frequencies
     if source_layer.geometryType() == QgsWkbTypes.PointGeometry and settings['implementation_pts_freq'] == 'True':
-        if settings['period_pts_gen_freq'] is True:
+        if settings['period_pts_gen_freq'] == 'True':  # le impostazioni sono stringhe lette dall'XML
             level_bands['Lgeneric'] = {63: source_feat[ settings['POWER_P_GEN_63']],
                                         125:source_feat[ settings['POWER_P_GEN_125']],
                                         250:source_feat[ settings['POWER_P_GEN_250']],
@@ -121,9 +121,10 @@ def get_levels(settings,source_layer,source_feat):
                                         8000:source_feat[ settings['POWER_P_GEN_8000']]}
 
             #print('level_bands: ',level_bands)
-            level_global['Lgeneric'] = on_Acoustics.DetailOctaveBandsToGlobal(level_bands)
+            # somma energetica delle sole bande del periodo corrente
+            level_global['Lgeneric'] = on_Acoustics.DetailOctaveBandsToGlobal({'Lgeneric': level_bands['Lgeneric']})
             
-        if settings['period_pts_day_freq'] is True: #!= None:
+        if settings['period_pts_day_freq'] == 'True':  # le impostazioni sono stringhe lette dall'XML
             level_bands['Lday'] = {63: source_feat[ settings['POWER_P_DAY_63']],
                                         125:source_feat[ settings['POWER_P_DAY_125']],
                                         250:source_feat[ settings['POWER_P_DAY_250']],
@@ -133,9 +134,10 @@ def get_levels(settings,source_layer,source_feat):
                                         4000:source_feat[ settings['POWER_P_DAY_4000']],
                                         8000:source_feat[ settings['POWER_P_DAY_8000']]}
 
-            level_global['Lday'] = on_Acoustics.DetailOctaveBandsToGlobal(level_bands)
+            # somma energetica delle sole bande del periodo corrente
+            level_global['Lday'] = on_Acoustics.DetailOctaveBandsToGlobal({'Lday': level_bands['Lday']})
             
-        if settings['period_pts_eve_freq'] is True: #!= None:
+        if settings['period_pts_eve_freq'] == 'True':  # le impostazioni sono stringhe lette dall'XML
             level_bands['Levening'] = {63: source_feat[ settings['POWER_P_EVE_63']],
                                         125:source_feat[ settings['POWER_P_EVE_125']],
                                         250:source_feat[ settings['POWER_P_EVE_250']],
@@ -145,9 +147,10 @@ def get_levels(settings,source_layer,source_feat):
                                         4000:source_feat[ settings['POWER_P_EVE_4000']],
                                         8000:source_feat[ settings['POWER_P_EVE_8000']]}
 
-            level_global['Levening'] = on_Acoustics.DetailOctaveBandsToGlobal(level_bands)
+            # somma energetica delle sole bande del periodo corrente
+            level_global['Levening'] = on_Acoustics.DetailOctaveBandsToGlobal({'Levening': level_bands['Levening']})
             
-        if settings['period_pts_nig_freq'] is True: #!= None:
+        if settings['period_pts_nig_freq'] == 'True':  # le impostazioni sono stringhe lette dall'XML
             level_bands['Lnight'] = {63: source_feat[ settings['POWER_P_NIG_63']],
                                         125:source_feat[ settings['POWER_P_NIG_125']],
                                         250:source_feat[ settings['POWER_P_NIG_250']],
@@ -157,7 +160,8 @@ def get_levels(settings,source_layer,source_feat):
                                         4000:source_feat[ settings['POWER_P_NIG_4000']],
                                         8000:source_feat[ settings['POWER_P_NIG_8000']]}
 
-            level_global['Lnight'] = on_Acoustics.DetailOctaveBandsToGlobal(level_bands)
+            # somma energetica delle sole bande del periodo corrente
+            level_global['Lnight'] = on_Acoustics.DetailOctaveBandsToGlobal({'Lnight': level_bands['Lnight']})
 
     # POWER_R
     elif source_layer.geometryType() == QgsWkbTypes.LineGeometry and settings['implementation_roads'] == 'POWER_R':
