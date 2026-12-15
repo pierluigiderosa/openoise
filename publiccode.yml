@@ -17,7 +17,7 @@ maintenance:
   type: internal
   contacts:
     - name: Stefano Masera
-      email: opeonoise@arpa.piemonte.it
+      email: openoise@arpa.piemonte.it
       affiliation: Arpa Piemonte
 legal:
   license: GPL-2.0-or-later
@@ -36,7 +36,7 @@ localisation:
   availableLanguages:
     - en
 it:
-  countryExtensionVersion: '2.2.2'
+  countryExtensionVersion: '1.0'
   riuso:
     codiceIPA: arlpa_to
 description:
