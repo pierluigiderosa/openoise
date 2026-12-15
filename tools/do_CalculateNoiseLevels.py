@@ -31,7 +31,7 @@ from qgis.PyQt.QtWidgets import QDialog
 from qgis.PyQt.QtWidgets import QFileDialog
 from qgis.PyQt.QtWidgets import QMessageBox
 from qgis.core import (QgsProject, QgsWkbTypes, QgsMapLayerProxyModel,
-                       QgsVectorFileWriter,NULL as qgisnull)
+                       QgsVectorFileWriter, QgsFeatureRequest, NULL as qgisnull)
 try:
     from qgis.core import Qgis
 except ImportError:
@@ -487,6 +487,33 @@ class Dialog(QDialog,NoiseLevel_ui):
         on_Settings.setOneSetting('directory_last',
                                   os.path.dirname(self.diff3D_rays_layer_lineEdit.text()))
 
+    @staticmethod
+    def has_invalid_heights(layer, field_name):
+        """True if at least one feature has a NULL, non-numeric, zero or negative height.
+
+        Buildings and receivers cannot have a height <= 0.
+        """
+        if layer is None or not field_name:
+            return False
+        field_idx = layer.fields().indexOf(field_name)
+        if field_idx < 0:
+            return False
+
+        request = QgsFeatureRequest()
+        request.setFlags(QgsFeatureRequest.NoGeometry)
+        request.setSubsetOfAttributes([field_idx])
+
+        for feat in layer.getFeatures(request):
+            value = feat[field_idx]
+            if value == qgisnull or value is None:
+                return True
+            try:
+                if float(value) <= 0:
+                    return True
+            except (TypeError, ValueError):
+                return True
+        return False
+
     def check(self):
 
         # TAB Geometry
@@ -605,6 +632,23 @@ class Dialog(QDialog,NoiseLevel_ui):
         if self.buildings_layer_checkBox.isChecked() == True and self.buildings_layer_comboBox.currentText() == "":
             QMessageBox.information(self, self.tr("opeNoise Map - Calculate Noise Levels"), self.tr("Please specify the buildings layer"))
             return False
+
+        # custom heights: zero, negative or NULL values are not allowed
+        if self.height_receiver_check.isChecked():
+            if self.has_invalid_heights(self.receivers_layer_comboBox.currentLayer(),
+                                        self.field_height_receiver.currentField()):
+                QMessageBox.information(self, self.tr("opeNoise Map - Calculate Noise Levels"),
+                                        self.tr("<b>Zero or NULL values</b> are present in the attribute table "
+                                                "of the receiver height layers. Please check and correct them"))
+                return False
+
+        if self.buildings_layer_checkBox.isChecked() and self.height_building_check.isChecked():
+            if self.has_invalid_heights(self.buildings_layer_comboBox.currentLayer(),
+                                        self.field_height_building.currentField()):
+                QMessageBox.information(self, self.tr("opeNoise Map - Calculate Noise Levels"),
+                                        self.tr("<b>Zero or NULL values</b> are present in the building height "
+                                                "attribute table. Please check and correct them"))
+                return False
 
 
         ## TAB Option
