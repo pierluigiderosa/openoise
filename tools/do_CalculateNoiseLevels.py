@@ -601,7 +601,7 @@ class Dialog(QDialog,NoiseLevel_ui):
             # show warnings
             if numNulls > 0:
                 reply = QMessageBox.question(self, self.tr("opeNoise Map - Calculate Noise Levels"),
-                                        self.tr("<b>Null values</b>  are present in the attribute table of the point source vector layer."
+                                        self.tr("<b>NULL values</b>  are present in the attribute table of the point source vector layer."
                                                 "\n These values may be missing. Do you want to proceed with the operation?"),
                                      QMessageBox.Yes,QMessageBox.No)
                 if reply == QMessageBox.No:
