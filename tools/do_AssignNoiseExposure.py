@@ -113,6 +113,9 @@ class Dialog(QDialog, Ui_AssignNoiseToBuildings_window):
             QgsFieldProxyModel.Double | QgsFieldProxyModel.Int | QgsFieldProxyModel.Numeric)
         self.methodComboBox.setFilters(
             QgsFieldProxyModel.String)
+        # Lden and Lnight must be numeric fields
+        self.level_1_comboBox.setFilters(QgsFieldProxyModel.Numeric)
+        self.level_2_comboBox.setFilters(QgsFieldProxyModel.Numeric)
 
         self.IschemicEvaluation.setChecked(0)
         self.label_12.setEnabled(False)
@@ -187,6 +190,8 @@ class Dialog(QDialog, Ui_AssignNoiseToBuildings_window):
             self.receiver_points_layer_comboBox.clear()
         #self.receiver_points_layer_comboBox.setAllowEmptyLayer(True)
         self.receiver_points_layer_comboBox.setFilters(QgsMapLayerProxyModel.PointLayer)
+        self.level_1_comboBox.setLayer(self.receiver_points_layer_comboBox.currentLayer())
+        self.level_2_comboBox.setLayer(self.receiver_points_layer_comboBox.currentLayer())
 
         self.update_field_receiver_points_layer()
 

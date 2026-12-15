@@ -31,7 +31,8 @@ from qgis.PyQt.QtWidgets import QDialog
 from qgis.PyQt.QtWidgets import QFileDialog
 from qgis.PyQt.QtWidgets import QMessageBox
 from qgis.core import (QgsProject, QgsWkbTypes, QgsMapLayerProxyModel,
-                       QgsVectorFileWriter, QgsFeatureRequest, NULL as qgisnull)
+                       QgsVectorFileWriter, QgsFeatureRequest, QgsFieldProxyModel,
+                       NULL as qgisnull)
 try:
     from qgis.core import Qgis
 except ImportError:
@@ -227,6 +228,8 @@ class Dialog(QDialog,NoiseLevel_ui):
         if Qgis.QGIS_VERSION_INT < 31401:
             self.receivers_layer_comboBox.clear()
         self.receivers_layer_comboBox.setFilters(QgsMapLayerProxyModel.PointLayer)
+        # only numeric fields can contain a height
+        self.field_height_receiver.setFilters(QgsFieldProxyModel.Numeric)
         self.field_height_receiver.setLayer(self.receivers_layer_comboBox.currentLayer())
 
 
@@ -248,6 +251,8 @@ class Dialog(QDialog,NoiseLevel_ui):
         if Qgis.QGIS_VERSION_INT < 31401:
             self.buildings_layer_comboBox.clear()
         self.buildings_layer_comboBox.setFilters(QgsMapLayerProxyModel.PolygonLayer)
+        # only numeric fields can contain a height
+        self.field_height_building.setFilters(QgsFieldProxyModel.Numeric)
         self.field_height_building.setLayer(self.buildings_layer_comboBox.currentLayer())
 
 
