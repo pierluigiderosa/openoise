@@ -24,15 +24,14 @@
 #from PyQt4.QtCore import *
 from builtins import str
 
-from PyQt5.uic.properties import QtGui
-from qgis.PyQt.QtCore import QObject, QSize
 
 from qgis.PyQt import uic
 from qgis.PyQt.QtWidgets import QDialog, QScrollArea, QWidget, QVBoxLayout, QLabel
 from qgis.PyQt.QtWidgets import QMessageBox
 from qgis.core import QgsProject, QgsFieldProxyModel
 
-import os, sys
+import os
+import sys
 
 
 
@@ -236,7 +235,7 @@ class Dialog(QDialog,ui_SourceDetailsRoads_ui):
             #     all_item.append(feature[namefield].lower())
             try:
                 all_item.append(feature[namefield].lower())
-            except:
+            except Exception:
                 all_item.append(feature[namefield])
             # all_item.append(feature[namefield])
 
@@ -1192,7 +1191,7 @@ class Dialog(QDialog,ui_SourceDetailsRoads_ui):
 
             self.source_checkBox_update()
 
-        except:
+        except Exception:
             QMessageBox.information(self, self.tr("opeNoise Map - Calculate Noise Levels"), self.tr("Sorry, but somethigs wrong importing last settings"))
 
 

@@ -25,8 +25,6 @@
 import pandas as pd
 import numpy as np
 from builtins import str
-from statistics import median
-from qgis.PyQt.QtCore import QObject
 from qgis.PyQt.QtCore import QVariant
 from qgis.PyQt.QtWidgets import QDialog
 #from qgis.core import *
@@ -34,17 +32,18 @@ from qgis.PyQt.QtWidgets import QDialogButtonBox
 from qgis.PyQt.QtWidgets import QMessageBox
 
 from qgis.core import (QgsProject,QgsVectorLayer,QgsFeature,
-                       QgsWkbTypes,QgsFieldProxyModel,
-                       QgsField, QgsMapLayerProxyModel,NULL as qgisnull)
+                       QgsFieldProxyModel,QgsField,
+                       QgsMapLayerProxyModel, NULL as qgisnull)
 try:
     from qgis.core import Qgis
 except ImportError:
     from qgis.core import QGis as Qgis
 from qgis.PyQt import uic
-import os, sys, shutil
+import os
+import sys
+import shutil
 import traceback
 
-from math import exp,log
 from datetime import datetime
 sys.path.append(os.path.dirname(__file__))
 Ui_AssignNoiseToBuildings_window, _ = uic.loadUiType(os.path.join(
@@ -421,8 +420,8 @@ class Dialog(QDialog, Ui_AssignNoiseToBuildings_window):
             reply = QMessageBox.question(self, self.tr("opeNoise Map - Noise Exposure"),
                                            overwrite_begin + '\n' + str(fields_already_present) + overwrite_end, QMessageBox.Yes, QMessageBox.No)
             if reply == QMessageBox.No:
-                reply2 = QMessageBox.question(self, self.tr("opeNoise Map - Noise Exposure"),
-                                               self.tr("To mantain old data, copy them in a new field"), QMessageBox.Ok)
+                QMessageBox.question(self, self.tr("opeNoise Map - Noise Exposure"),
+                                      self.tr("To mantain old data, copy them in a new field"), QMessageBox.Ok)
                 return False
             else:
                 fList = []
@@ -518,7 +517,7 @@ class Dialog(QDialog, Ui_AssignNoiseToBuildings_window):
                                   building_pop_Field,dwelling_Field,methodPopField,applySimbology,
                                   roundHundreds,doseffetto,intervalNoise,ischemicEval,IHDvalue)
             run = 1
-        except:
+        except Exception:
             error= traceback.format_exc()
             log_errors.write(error)
             run = 0
@@ -608,7 +607,7 @@ class Dialog(QDialog, Ui_AssignNoiseToBuildings_window):
             else:
                 ndwelling = dwellings[id_bui]
             method = Method[id_bui]
-            facade = receiverFacadeDic[id_bui]
+            facade = receiverFacadeDic[id_bui]  # noqa: F841
             # metodo 1
             if method.endswith('1'):
                 # method 1
@@ -636,7 +635,6 @@ class Dialog(QDialog, Ui_AssignNoiseToBuildings_window):
                 # livelliFiltered = [x for x in livelli if x > mediane[id_bui][0]]
                 a_list = sorted(livelli)
                 half = len(a_list) // 2
-                livelliFilteredLow = a_list[:half]
                 livelliFilteredHi = a_list[half:]
                 if len(livelliFilteredHi) == 0:
                     outPop.append([0, abitanti, id_bui])
@@ -657,7 +655,6 @@ class Dialog(QDialog, Ui_AssignNoiseToBuildings_window):
         else:
             bins = pd.cut(df1['levels'], [-np.inf,0, 34.4, 39.4, 44.4, 49.4, 54.4, 59.4, 64.4, 69.4, 74.4, 79.4, np.inf])
 
-        binsDwell = pd.cut(df1Dwelling['levels'], [-np.inf,0, 34.4, 39.4, 44.4, 49.4, 54.4, 59.4, 64.4, 69.4, 74.4, 79.4, np.inf])
         df2=df1.groupby(bins)['popolazione'].agg(['sum'])
         print('Copia per debug','bins:',bins)
         print('df1',df1)
@@ -706,9 +703,6 @@ class Dialog(QDialog, Ui_AssignNoiseToBuildings_window):
         # dict storing values for building
         buildings_levels_from_receiverL1 = {}
         buildings_levels_from_receiverL2 = {}
-        buildings_levels_from_receiverL3 = {}
-        buildings_levels_from_receiverL4 = {}
-        buildings_levels_from_receiverL5 = {}
 
         for featReceiver in receiver_points_feat_all:
 
@@ -782,9 +776,6 @@ class Dialog(QDialog, Ui_AssignNoiseToBuildings_window):
             # create a dict sto store facade perc for each receiver
             receiverFacadeDicL1 = dict()
             receiverFacadeDicL2 = dict()
-            receiverFacadeDicL3 = dict()
-            receiverFacadeDicL4 = dict()
-            receiverFacadeDicL5 = dict()
 
             for recFeat in receiver_points_layer.getFeatures():
                 key = recFeat['id_bui']

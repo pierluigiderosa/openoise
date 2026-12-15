@@ -22,7 +22,8 @@
 """
 
 # from PyQt4.QtCore import *
-import sys, os
+import sys
+import os
 
 from qgis.PyQt import uic
 from qgis.PyQt.QtWidgets import QDialog

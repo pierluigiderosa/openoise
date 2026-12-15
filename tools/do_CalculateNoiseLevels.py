@@ -25,7 +25,7 @@ from __future__ import print_function
 #from PyQt4.QtCore import *
 from builtins import str
 
-from qgis.PyQt.QtCore import QVariant, Qt
+from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import QDialog
 #from qgis.core import *
 from qgis.PyQt.QtWidgets import QFileDialog
@@ -37,9 +37,8 @@ try:
 except ImportError:
     from qgis.core import QGis as Qgis
 from qgis.PyQt import uic
-from osgeo import ogr
-import os, sys
-from pathlib import Path
+import os
+import sys
 import traceback
 
 #from math import *
@@ -59,8 +58,6 @@ def removeLayer(path_layer):
     basefile = os.path.basename(path_layer)
     diff_layer = os.path.splitext(basefile)[0]
     directory = os.path.dirname(path_layer)
-    extensions = ["shp", "shx", "dbf", "prj", "sbn", "sbx", "fbn", "fbx", "ain", "aih", "ixs", "mxs", "atx", "xml",
-                  "cpg", "qix"]
     if len(QgsProject.instance().mapLayersByName(diff_layer)) > 0:
         lyr = QgsProject.instance().mapLayersByName(diff_layer)[0]
         print(diff_layer,':',directory,':',basefile,':',path_layer)
@@ -692,8 +689,8 @@ class Dialog(QDialog,NoiseLevel_ui):
             reply = QMessageBox.question(self, self.tr("opeNoise Map - Calculate Noise Levels"),
                                            overwrite_begin + '\n' + str(fields_already_present) + overwrite_end, QMessageBox.Yes, QMessageBox.No)
             if reply == QMessageBox.No:
-                reply2 = QMessageBox.question(self, self.tr("opeNoise Map - Calculate Noise Levels"),
-                                               self.tr("To mantain old data, copy them in a new field"), QMessageBox.Ok)
+                QMessageBox.question(self, self.tr("opeNoise Map - Calculate Noise Levels"),
+                                      self.tr("To mantain old data, copy them in a new field"), QMessageBox.Ok)
                 return False
             else:
                 fList = []
@@ -1087,7 +1084,7 @@ class Dialog(QDialog,NoiseLevel_ui):
                 self.diff3DRaysCheck.setChecked(0)
                 self.diff3D_rays_layer_lineEdit.clear()
 
-        except:
+        except Exception:
             QMessageBox.information(self, self.tr("opeNoise Map - Calculate Noise Levels"), self.tr("Sorry, but somethigs wrong in import last settings"))
 
 
@@ -1108,7 +1105,7 @@ class Dialog(QDialog,NoiseLevel_ui):
             on_Settings.copySavedSettingsToSettings(saved_settings)
             self.reload_settings()
 
-        except:
+        except Exception:
             QMessageBox.information(self, self.tr("opeNoise Map - Calculate Noise Levels"), self.tr("Sorry, but somethigs wrong in import saved settings"))
 
     def save_settings_checkBox_update(self):
@@ -1180,10 +1177,6 @@ class Dialog(QDialog,NoiseLevel_ui):
         if self.checkMultipart() == False:
             return
 
-        if self.diff_rays_layer_checkBox.isChecked():
-            skip_diff = True
-        else:
-            skip_diff = False
 
         self.calculate_pushButton.setEnabled(False)
         self.label_time_start.setText('')
@@ -1202,7 +1195,7 @@ class Dialog(QDialog,NoiseLevel_ui):
         try:
             on_CalculateNoiseLevels.run(settings,self.progress_bars,self.totalBar)
             run = 1
-        except:
+        except Exception:
             error= traceback.format_exc()
             log_errors.write(error)
             run = 0

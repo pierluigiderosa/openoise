@@ -5,17 +5,13 @@ from qgis.core import (
     Qgis,
     QgsProject,
     QgsVectorLayer,
-    QgsFeature,
     QgsField,
-    QgsFields,
     QgsRasterLayer,
-    QgsWkbTypes,
-QgsProcessingFeedback,
+    QgsProcessingFeedback,
     QgsVectorFileWriter,
-QgsRasterBandStats,
-QgsColorRampShader,
+    QgsColorRampShader,
 QgsRasterShader,
-QgsSingleBandPseudoColorRenderer,
+    QgsSingleBandPseudoColorRenderer,
 QgsVectorDataProvider
 )
 
@@ -64,7 +60,6 @@ def createGrid(resolution, grid_path, extent):
 
         result_grid = processing.run("native:creategrid", params_creategrid)
         feedback.setProgress(70)
-        grid_output = result_grid['OUTPUT']
 
         # native:difference
         # params_difference = {
@@ -103,7 +98,7 @@ def createGrid(resolution, grid_path, extent):
         # remove layer in already in TOC
         # removeLayer(grid_path)
         print(grid_path)
-        writer = QgsVectorFileWriter.writeAsVectorFormat(
+        QgsVectorFileWriter.writeAsVectorFormat(
             output_singlepart,
             grid_path,
             'utf-8',
@@ -208,7 +203,6 @@ def createRasterAndContour(resolution, layerTOrasterize_path, field, interval, c
         'Raster noise distrubution'
     )
     # apply noise color ramp to raster output layer
-    stats = raster_layer_filled.dataProvider().bandStatistics(1, QgsRasterBandStats.All)
     fnc = QgsColorRampShader()
     fnc.setColorRampType(QgsColorRampShader.Interpolated)
     lst = [QgsColorRampShader.ColorRampItem(0, QColor(216, 216, 216)),
@@ -359,9 +353,6 @@ def removeLayer(path_layer):
     # remove layer from TOC if already loaded
     basefile = os.path.basename(path_layer)
     diff_layer = os.path.splitext(basefile)[0]
-    directory = os.path.dirname(path_layer)
-    extensions = ["shp", "shx", "dbf", "prj", "sbn", "sbx", "fbn", "fbx", "ain", "aih", "ixs", "mxs", "atx", "xml",
-                  "cpg", "qix"]
     output_path=path_layer
     if os.path.exists(path_layer):
         if len(QgsProject.instance().mapLayersByName(diff_layer)) > 0:

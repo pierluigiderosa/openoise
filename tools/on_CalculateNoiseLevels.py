@@ -27,12 +27,12 @@ from __future__ import print_function
 from builtins import str
 
 from qgis.PyQt.QtCore import QVariant
-from qgis.core import QgsVectorLayer, QgsField, QgsProject, QgsVectorFileWriter, QgsWkbTypes, QgsFields, Qgis
+from qgis.core import QgsVectorLayer, QgsField, QgsProject, QgsVectorFileWriter, QgsWkbTypes, QgsFields
 from qgis.core import QgsGeometry, QgsFeature, QgsPointXY, QgsRectangle, QgsFeatureRequest,edit
 from math import sqrt,log10
-from qgis.utils import iface
 
-import os,shutil
+import os
+import shutil
 from numpy import  unique as npunique
 
 from datetime import datetime
@@ -123,7 +123,7 @@ def get_levels(settings,source_layer,source_feat):
             #print('level_bands: ',level_bands)
             # somma energetica delle sole bande del periodo corrente
             level_global['Lgeneric'] = on_Acoustics.DetailOctaveBandsToGlobal({'Lgeneric': level_bands['Lgeneric']})
-            
+
         if settings['period_pts_day_freq'] == 'True':  # le impostazioni sono stringhe lette dall'XML
             level_bands['Lday'] = {63: source_feat[ settings['POWER_P_DAY_63']],
                                         125:source_feat[ settings['POWER_P_DAY_125']],
@@ -136,7 +136,7 @@ def get_levels(settings,source_layer,source_feat):
 
             # somma energetica delle sole bande del periodo corrente
             level_global['Lday'] = on_Acoustics.DetailOctaveBandsToGlobal({'Lday': level_bands['Lday']})
-            
+
         if settings['period_pts_eve_freq'] == 'True':  # le impostazioni sono stringhe lette dall'XML
             level_bands['Levening'] = {63: source_feat[ settings['POWER_P_EVE_63']],
                                         125:source_feat[ settings['POWER_P_EVE_125']],
@@ -149,7 +149,7 @@ def get_levels(settings,source_layer,source_feat):
 
             # somma energetica delle sole bande del periodo corrente
             level_global['Levening'] = on_Acoustics.DetailOctaveBandsToGlobal({'Levening': level_bands['Levening']})
-            
+
         if settings['period_pts_nig_freq'] == 'True':  # le impostazioni sono stringhe lette dall'XML
             level_bands['Lnight'] = {63: source_feat[ settings['POWER_P_NIG_63']],
                                         125:source_feat[ settings['POWER_P_NIG_125']],
@@ -262,13 +262,13 @@ def get_levels(settings,source_layer,source_feat):
         if settings['CNOSSOS_slope']:
             try:
                 input_dict['slope'] = float(source_feat.attributes()[source_layer.dataProvider().fieldNameIndex(settings['CNOSSOS_slope'])])
-            except:
+            except Exception:
                 input_dict['slope'] = 0
 
         if settings['CNOSSOS_surface']:
             try:
                 input_dict['surface'] = source_feat.attributes()[source_layer.dataProvider().fieldNameIndex(settings['CNOSSOS_surface'])]
-            except:
+            except Exception:
                 input_dict['surface'] = '0'
 
         input_dict['5_s'] = 0

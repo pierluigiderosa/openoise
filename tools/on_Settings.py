@@ -22,7 +22,7 @@
 """
 
 
-import xml.etree.ElementTree as ET
+from . import on_SafeXml as ET
 
 import os
 from shutil import copyfile
@@ -67,14 +67,14 @@ def keys_traduction():
                         'period_roads_gen' : 'emission/period/roads/gen',
                         'period_roads_day' : 'emission/period/roads/day',
                         'period_roads_eve' : 'emission/period/roads/eve',
-                        'period_roads_nig' : 'emission/period/roads/nig',                    
+                        'period_roads_nig' : 'emission/period/roads/nig',
                         'period_den' : 'emission/period/den',
                         'day_hours' : 'options/den/day_hours',
-                        'eve_hours' : 'options/den/eve_hours',                    
-                        'nig_hours' : 'options/den/nig_hours',                                      
+                        'eve_hours' : 'options/den/eve_hours',
+                        'nig_hours' : 'options/den/nig_hours',
                         'day_penalty' : 'options/den/day_penalty',
-                        'eve_penalty' : 'options/den/eve_penalty',                    
-                        'nig_penalty' : 'options/den/nig_penalty',                                      
+                        'eve_penalty' : 'options/den/eve_penalty',
+                        'nig_penalty' : 'options/den/nig_penalty',
                         'POWER_P_gen' :'emission/POWER_P/gen',
                         'POWER_P_day' : 'emission/POWER_P/day',
                         'POWER_P_eve' : 'emission/POWER_P/eve',
@@ -184,7 +184,7 @@ def keys_traduction():
                         'CNOSSOS_surface' : 'emission/CNOSSOS/surface',
                         'CNOSSOS_slope' : 'emission/CNOSSOS/slope'
                         }
-                    
+
     return keys_traduction
 
 
@@ -194,7 +194,7 @@ def PtsEmission_keys_traduction():
                         'period_pts_gen' : 'emission/period/pts/gen',
                         'period_pts_day' : 'emission/period/pts/day',
                         'period_pts_eve' : 'emission/period/pts/eve',
-                        'period_pts_nig' : 'emission/period/pts/nig',                    
+                        'period_pts_nig' : 'emission/period/pts/nig',
                         'POWER_P_gen' :'emission/POWER_P/gen',
                         'POWER_P_day' : 'emission/POWER_P/day',
                         'POWER_P_eve' : 'emission/POWER_P/eve',
@@ -218,7 +218,7 @@ def RoadsEmission_keys_traduction():
                         'period_roads_gen' : 'emission/period/roads/gen',
                         'period_roads_day' : 'emission/period/roads/day',
                         'period_roads_eve' : 'emission/period/roads/eve',
-                        'period_roads_nig' : 'emission/period/roads/nig',                          
+                        'period_roads_nig' : 'emission/period/roads/nig',
                         'POWER_R_gen' : 'emission/POWER_R/gen',
                         'POWER_R_day' : 'emission/POWER_R/day',
                         'POWER_R_eve' : 'emission/POWER_R/eve',
@@ -292,7 +292,7 @@ def RoadsEmission_keys_traduction():
                         'CNOSSOS_surface' : 'emission/CNOSSOS/surface',
                         'CNOSSOS_slope' : 'emission/CNOSSOS/slope'
                         }
-                    
+
     return keys_traduction
 
 
@@ -304,13 +304,13 @@ def setSettings(settings):
     dir_path = os.path.dirname(path)
     settingsFile_path = os.path.join(dir_path,"on_Settings.xml")
     settingsFile = ET.parse(settingsFile_path)
-    
+
     translated_keys = keys_traduction()
-    
+
     for key in list(settings.keys()):
         settingsFile.find(translated_keys[key]).text = settings[key]
-        settingsFile.write(settingsFile_path)    
-    
+        settingsFile.write(settingsFile_path)
+
     return
 
 def getAllSettings():
@@ -318,16 +318,16 @@ def getAllSettings():
     the output is a dict
     '''
     path = os.path.abspath(__file__)
-    dir_path = os.path.dirname(path) 
+    dir_path = os.path.dirname(path)
     settingsFile = ET.parse(os.path.join(dir_path,"on_Settings.xml"))
-    
+
     translated_keys = keys_traduction()
-    
+
     settings = {}
-    
+
     for key in list(translated_keys.keys()):
         settings[key] = settingsFile.find(translated_keys[key]).text
-    
+
     return settings
 
 
@@ -337,22 +337,22 @@ def setOneSetting(key,value):
     dir_path = os.path.dirname(path)
     settingsFile_path = os.path.join(dir_path,"on_Settings.xml")
     settingsFile = ET.parse(settingsFile_path)
-    
+
     translated_keys = keys_traduction()
 
     settingsFile.find(translated_keys[key]).text = value
-    settingsFile.write(settingsFile_path)    
-        
+    settingsFile.write(settingsFile_path)
+
     return
 
 
 def getOneSetting(key):
     path = os.path.abspath(__file__)
-    dir_path = os.path.dirname(path) 
+    dir_path = os.path.dirname(path)
     settingsFile = ET.parse(os.path.join(dir_path,"on_Settings.xml"))
-    
+
     translated_keys = keys_traduction()
-    
+
     return settingsFile.find(translated_keys[key]).text
 
 
@@ -361,14 +361,14 @@ def clearPtsEmissionSettings():
     dir_path = os.path.dirname(path)
     settingsFile_path = os.path.join(dir_path,"on_Settings.xml")
     settingsFile = ET.parse(settingsFile_path)
-    
+
     translated_keys = PtsEmission_keys_traduction()
-    
+
     for key in list(translated_keys.keys()):
         settingsFile.find(translated_keys[key]).text = None
-        settingsFile.write(settingsFile_path)    
-    
-    return        
+        settingsFile.write(settingsFile_path)
+
+    return
 
 
 def clearRoadsEmissionSettings():
@@ -376,14 +376,14 @@ def clearRoadsEmissionSettings():
     dir_path = os.path.dirname(path)
     settingsFile_path = os.path.join(dir_path,"on_Settings.xml")
     settingsFile = ET.parse(settingsFile_path)
-    
+
     translated_keys = RoadsEmission_keys_traduction()
-    
+
     for key in list(translated_keys.keys()):
         settingsFile.find(translated_keys[key]).text = None
-        settingsFile.write(settingsFile_path)    
-    
-    return    
+        settingsFile.write(settingsFile_path)
+
+    return
 
 def copyLastSettingsToSettings():
 
@@ -391,7 +391,7 @@ def copyLastSettingsToSettings():
     settings_path = currentPath + '/on_Settings.xml'
     settings_last_path = currentPath + '/on_SettingsLast.xml'
 
-    copyfile(settings_last_path,settings_path)    
+    copyfile(settings_last_path,settings_path)
 
 def copySettingsToLastSettings():
 
@@ -406,14 +406,14 @@ def copySavedSettingsToSettings(saved_settings_path):
     currentPath = os.path.dirname(__file__)
     settings_path = currentPath + '/on_Settings.xml'
 
-    copyfile(saved_settings_path,settings_path)    
+    copyfile(saved_settings_path,settings_path)
 
 def copySettingsToSavedSettings(saved_settings_path):
 
     currentPath = os.path.dirname(__file__)
     settings_path = currentPath + '/on_Settings.xml'
 
-    copyfile(settings_path,saved_settings_path)    
+    copyfile(settings_path,saved_settings_path)
 
 
 #
@@ -422,15 +422,15 @@ def copySettingsToSavedSettings(saved_settings_path):
 #    dir_path = os.path.dirname(path)
 #    settingsFile_path = os.path.join(dir_path,"on_Settings.xml")
 #    settingsFile = ET.parse(settingsFile_path)
-#    
+#
 #    translated_keys = keys_traduction()
-#    
+#
 #    for key in translated_keys.keys():
 #        if key <> 'directory_last' or key <> 'reload':
 #            settingsFile.find(translated_keys[key]).text = None
-#            settingsFile.write(settingsFile_path)    
-#    
-#    return    
+#            settingsFile.write(settingsFile_path)
+#
+#    return
 #
 #
 #def setSettingsTemp(settings):
@@ -441,14 +441,14 @@ def copySettingsToSavedSettings(saved_settings_path):
 #    dir_path = os.path.dirname(path)
 #    settingsFile_path = os.path.join(dir_path,"openoise_settings_temp.xml")
 #    settingsFile = ET.parse(settingsFile_path)
-#    
+#
 #    translated_keys = keys_traduction()
-#    
+#
 #    for key in settings.keys():
 #        settingsFile.find(translated_keys[key]).text = settings[key]
-#        settingsFile.write(settingsFile_path)    
+#        settingsFile.write(settingsFile_path)
 #        print 'scrivo', key,settings[key]
-#    
+#
 #    return
 #
 #def getAllSettingsTemp():
@@ -456,73 +456,73 @@ def copySettingsToSavedSettings(saved_settings_path):
 #    the output is a dict
 #    '''
 #    path = os.path.abspath(__file__)
-#    dir_path = os.path.dirname(path) 
+#    dir_path = os.path.dirname(path)
 #    settingsFile = ET.parse(os.path.join(dir_path,"openoise_settings_temp.xml"))
-#    
+#
 #    translated_keys = keys_traduction()
-#    
+#
 #    settings = {}
-#    
+#
 #    for key in translated_keys.keys():
 #        settings[key] = settingsFile.find(translated_keys[key]).text
-#    
+#
 #    return settings
 #
 #def copyEmissionSettingsFromTemp():
 #    path = os.path.abspath(__file__)
-#    dir_path = os.path.dirname(path) 
+#    dir_path = os.path.dirname(path)
 #    settingsFile = ET.parse(os.path.join(dir_path,"openoise_settings_temp.xml"))
-#    
+#
 #    Pts_translated_keys = PtsEmission_keys_traduction()
 #    Roads_translated_keys = RoadsEmission_keys_traduction()
-#    
+#
 #    settings = {}
-#    
+#
 #    for key in Pts_translated_keys.keys():
 #        settings[key] = settingsFile.find(Pts_translated_keys[key]).text
 #
 #    for key in Roads_translated_keys.keys():
-#        settings[key] = settingsFile.find(Roads_translated_keys[key]).text   
-#        
+#        settings[key] = settingsFile.find(Roads_translated_keys[key]).text
+#
 #    setSettings(settings)
-#    
-#    
+#
+#
 #def copyEmissionSettingsToTemp():
 #    path = os.path.abspath(__file__)
-#    dir_path = os.path.dirname(path) 
+#    dir_path = os.path.dirname(path)
 #    settingsFile = ET.parse(os.path.join(dir_path,"on_Settings.xml"))
-#    
+#
 #    Pts_translated_keys = PtsEmission_keys_traduction()
 #    Roads_translated_keys = RoadsEmission_keys_traduction()
-#    
+#
 #    settings = {}
-#    
+#
 #    for key in Pts_translated_keys.keys():
 #        settings[key] = settingsFile.find(Pts_translated_keys[key]).text
 #
 #    for key in Roads_translated_keys.keys():
-#        settings[key] = settingsFile.find(Roads_translated_keys[key]).text   
-#        
+#        settings[key] = settingsFile.find(Roads_translated_keys[key]).text
+#
 #    print settings
-#        
+#
 #    setSettingsTemp(settings)
-#        
-#   
- 
-#    
+#
+#
+
+#
 #def clearPtsEmissionSettingsTemp():
 #    path = os.path.abspath(__file__)
 #    dir_path = os.path.dirname(path)
 #    settingsFile_path = os.path.join(dir_path,"openoise_settings_temp.xml")
 #    settingsFile = ET.parse(settingsFile_path)
-#    
+#
 #    translated_keys = PtsEmission_keys_traduction()
-#    
+#
 #    for key in translated_keys.keys():
 #        settingsFile.find(translated_keys[key]).text = None
-#        settingsFile.write(settingsFile_path)    
-#    
-#    return        
+#        settingsFile.write(settingsFile_path)
+#
+#    return
 #
 #
 #def clearRoadsEmissionSettingsTemp():
@@ -530,11 +530,11 @@ def copySettingsToSavedSettings(saved_settings_path):
 #    dir_path = os.path.dirname(path)
 #    settingsFile_path = os.path.join(dir_path,"openoise_settings_temp.xml")
 #    settingsFile = ET.parse(settingsFile_path)
-#    
+#
 #    translated_keys = RoadsEmission_keys_traduction()
-#    
+#
 #    for key in translated_keys.keys():
 #        settingsFile.find(translated_keys[key]).text = None
-#        settingsFile.write(settingsFile_path)    
-#    
-#    return 
+#        settingsFile.write(settingsFile_path)
+#
+#    return

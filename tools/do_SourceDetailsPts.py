@@ -29,7 +29,8 @@ from qgis.PyQt.QtWidgets import QDialog
 from qgis.PyQt.QtWidgets import QMessageBox
 from qgis.core import QgsProject, QgsFieldProxyModel
 
-import os, sys
+import os
+import sys
 
 sys.path.append(os.path.dirname(__file__))
 SourceDetails_ui, _ = uic.loadUiType(os.path.join(
@@ -122,7 +123,7 @@ class Dialog(QDialog,SourceDetails_ui):
                                                  self.POWER_P_250_nig_combo, self.POWER_P_500_nig_combo,
                                                  self.POWER_P_1000_nig_combo, self.POWER_P_2000_nig_combo,
                                                  self.POWER_P_4000_nig_combo, self.POWER_P_8000_nig_combo]
-        
+
 
         self.source_checkBoxes = [self.POWER_P_L_gen_checkBox,self.POWER_P_L_day_checkBox,self.POWER_P_L_eve_checkBox,self.POWER_P_L_nig_checkBox]
 
@@ -278,7 +279,7 @@ class Dialog(QDialog,SourceDetails_ui):
         else:
             for comboBox in self.all_emission_comboBoxes_Freq_NIG:
                 comboBox.setEnabled(False)
-        
+
 
     def check(self):
 
@@ -453,7 +454,7 @@ class Dialog(QDialog,SourceDetails_ui):
 
             self.source_checkBox_update()
 
-        except:
+        except Exception:
 
             QMessageBox.information(self, self.tr("opeNoise Map - Calculate Noise Levels"), self.tr("Sorry, but somethigs wrong in import last settings"))
 

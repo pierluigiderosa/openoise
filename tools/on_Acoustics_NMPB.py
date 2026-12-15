@@ -90,7 +90,7 @@ class NMPB(object):
 
         try:
             return round(self.run(),1)
-        except:
+        except Exception:
             # fix_print_with_import
             print(traceback.format_exc())
             return 0
@@ -111,7 +111,7 @@ class NMPB(object):
 
             return power_bands
 
-        except:
+        except Exception:
             for band in bands:
                 power_bands[band] = 0
 

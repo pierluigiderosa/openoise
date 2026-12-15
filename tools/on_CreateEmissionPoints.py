@@ -24,10 +24,10 @@
 
 from builtins import range
 from qgis.PyQt.QtCore import QVariant
-from qgis.core import (QgsVectorLayer,QgsProject,
-                       QgsFeature, QgsSpatialIndex,
-                       QgsField, QgsRectangle, QgsPoint,
-                       QgsGeometry, QgsVectorFileWriter, QgsWkbTypes, QgsFields, QgsPointXY)
+from qgis.core import (QgsVectorLayer,QgsFeature,
+                       QgsSpatialIndex, QgsField,
+                       QgsRectangle, QgsPoint, QgsGeometry,
+                       QgsPointXY)
 
 from math import sqrt
 

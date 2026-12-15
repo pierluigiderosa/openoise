@@ -27,9 +27,9 @@ from qgis.PyQt.QtCore import QSettings, QTranslator, qVersion, Qt, QCoreApplicat
 from qgis.PyQt.QtWidgets import QMenu, QAction
 from qgis.PyQt.QtGui import QIcon
 # Initialize Qt resources from file resources.py
-from . import resources
+from . import resources  # noqa: F401  (registers Qt resources)
 # Import the code for the dialog
-import os,shutil, sys
+import os
 
 # Set up current path, so that we know where to look for mudules
 currentPath = os.path.dirname(__file__)
@@ -71,8 +71,8 @@ class opeNoise(object):
         return QCoreApplication.translate('opeNoise', message)
 
     def initGui(self):
-        
-        # opeNoise         
+
+        # opeNoise
         self.opeNoise_menu = QMenu(QCoreApplication.translate("opeNoise", "&opeNoise Map"))
         self.opeNoise_menu.setIcon(QIcon(":/plugins/opeNoise/icons/icon_opeNoise.png"))
 
@@ -110,21 +110,21 @@ class opeNoise(object):
         # Credits
         self.Credits_item = QAction(QIcon(":/plugins/opeNoise/icons/icon_Informations.png"),
                                         QCoreApplication.translate("opeNoise", "Informations"), self.iface.mainWindow())
-        self.Credits_item.triggered.connect(self.Credits_show)  
-        
+        self.Credits_item.triggered.connect(self.Credits_show)
+
         # add items
-        self.opeNoise_menu.addActions([self.CreateReceiverPoints_item, 
+        self.opeNoise_menu.addActions([self.CreateReceiverPoints_item,
                                        self.CalculateNoiseLevels_item,
                                        self.CreateContours_item,
                                        self.NoiseExposure_item,
                                        # self.ApplyNoiseSymbology_item,
                                        self.Informations_item,
                                        self.Credits_item])
-        
+
         self.menu = self.iface.pluginMenu()
-        self.menu.addMenu( self.opeNoise_menu )       
-            
-        
+        self.menu.addMenu( self.opeNoise_menu )
+
+
     def unload(self):
         # Remove the plugin menu item and icon
         self.iface.removePluginMenu("&opeNoise", self.CreateReceiverPoints_item)
@@ -136,18 +136,18 @@ class opeNoise(object):
         self.iface.removePluginMenu("&opeNoise", self.Credits_item)
 
 
-        
+
     def CreateReceiverPoints_show(self):
-    
+
         d = do_CreateReceiverPoints.Dialog(self.iface)
         flags = Qt.Window | Qt.WindowSystemMenuHint | Qt.WindowMinimizeButtonHint | Qt.WindowMaximizeButtonHint | Qt.WindowCloseButtonHint
         d.setWindowFlags(flags)
         d.setWindowModality(Qt.ApplicationModal)
         d.setFixedSize(d.size())
         d.show()
-        d.exec_()    
+        d.exec_()
 
-       
+
     def AssignLevelsToBuildings_show(self):
 
         d = do_AssignNoiseExposure.Dialog(self.iface)
@@ -156,7 +156,7 @@ class opeNoise(object):
         d.setWindowModality(Qt.ApplicationModal)
         d.setFixedSize(d.size())
         d.show()
-        d.exec_()   
+        d.exec_()
 
     def CalculateNoiseLevels_show(self):
 
@@ -166,7 +166,7 @@ class opeNoise(object):
         d.setWindowModality(Qt.ApplicationModal)
         d.setFixedSize(d.size())
         d.show()
-        d.exec_()   
+        d.exec_()
 
 
 
@@ -178,7 +178,7 @@ class opeNoise(object):
         d.setWindowModality(Qt.ApplicationModal)
         d.setFixedSize(d.size())
         d.show()
-        d.exec_()   
+        d.exec_()
 
     def Informations_show(self):
 
@@ -197,7 +197,7 @@ class opeNoise(object):
 #
 #        import webbrowser
 #        webbrowser.open_new('file:' + temp_dir)
-        
+
     def Credits_show(self):
 
         d = do_Informations.Dialog_info(self.iface)
@@ -206,4 +206,4 @@ class opeNoise(object):
         d.setWindowModality(Qt.ApplicationModal)
         d.setFixedSize(d.size())
         d.show()
-        d.exec_()  
+        d.exec_()

@@ -22,7 +22,8 @@
 """
 
 #from PyQt4.QtCore import *
-import sys,os
+import sys
+import os
 
 from qgis.PyQt import uic
 from qgis.PyQt.QtWidgets import QDialog
@@ -41,11 +42,11 @@ except AttributeError:
         return s
 
 class Dialog_info(QDialog,FORM_CLASS):
-   
+
     def __init__(self, iface):
         QDialog.__init__(self, iface.mainWindow())
         self.iface = iface
         # Set up the user interface from Designer.
         self.setupUi(self)
-        
-        # Translations for the html parts        
+
+        # Translations for the html parts

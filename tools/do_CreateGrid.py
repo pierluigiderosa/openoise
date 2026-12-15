@@ -18,18 +18,16 @@
  ***************************************************************************/
 """
 
-from qgis.core import QgsProject, QgsMapLayerProxyModel
+from qgis.core import QgsMapLayerProxyModel
 
 try:
     from qgis.core import Qgis
 except ImportError:
     from qgis.core import QGis as Qgis
-from qgis.PyQt import QtCore
-from PyQt5 import QtGui, uic
-from PyQt5.QtWidgets import QDialog, QApplication, QFileDialog, QMessageBox
+from PyQt5 import uic
+from PyQt5.QtWidgets import QDialog, QFileDialog, QMessageBox
 
 import os
-import sys
 
 from . import on_CreateGrid, on_Settings
 
@@ -85,7 +83,7 @@ class Dialog(QDialog, FORM_CLASS):
         else:
             self.raster_lineEdit.setText(self.fileName[0])
 
-        pathFile = on_Settings.setOneSetting(
+        on_Settings.setOneSetting(
             'directory_last',
             os.path.dirname(self.raster_lineEdit.text())
         )
@@ -110,7 +108,7 @@ class Dialog(QDialog, FORM_CLASS):
         else:
             self.isoline_lineEdit.setText(self.fileName[0])
 
-        pathFile = on_Settings.setOneSetting(
+        on_Settings.setOneSetting(
             'directory_last',
             os.path.dirname(self.isoline_lineEdit.text())
         )
@@ -135,7 +133,7 @@ class Dialog(QDialog, FORM_CLASS):
         else:
             self.polygon_lineEdit.setText(self.fileName[0])
 
-        pathFile = on_Settings.setOneSetting(
+        on_Settings.setOneSetting(
             'directory_last',
             os.path.dirname(self.polygon_lineEdit.text())
         )
@@ -170,8 +168,6 @@ class Dialog(QDialog, FORM_CLASS):
         # raster = self.rasterISOL_ComboBox.currentLayer()
         # raster_path = raster.source()
 
-        minimum = self.min_spinBox.value()
-        maximum = self.max_spinBox.value()
         interval = self.interval_spinBox.value()
 
         contour_path = self.isoline_lineEdit.text()
@@ -183,7 +179,7 @@ class Dialog(QDialog, FORM_CLASS):
             return 0
 
         # create isolines
-        raster_path = on_CreateGrid.createRasterAndContour(
+        on_CreateGrid.createRasterAndContour(
             resolution,
             layerTOrasterize_path,
             field,

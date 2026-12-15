@@ -23,10 +23,9 @@
 
 from builtins import str
 from builtins import range
-from qgis.PyQt.QtCore import QObject
-from qgis.PyQt.QtCore import QVariant, Qt
+from qgis.PyQt.QtCore import QVariant
 from qgis.core import QgsProject, QgsVectorFileWriter, QgsWkbTypes, QgsFields, QgsPointXY
-from qgis.core import QgsPoint,QgsFeature,QgsGeometry,edit
+from qgis.core import QgsFeature, QgsGeometry
 from qgis.core import QgsVectorLayer,QgsSpatialIndex,QgsField,QgsRectangle,QgsFeatureRequest
 from math import sqrt
 
@@ -39,10 +38,10 @@ import processing
 
 
 def middle(bar, buildings_layer_path, receiver_points_layer_path, IDs_selected_receiver):
-    
+
     buildings_layer_name = os.path.splitext(os.path.basename(buildings_layer_path))[0]
     buildings_layer = QgsVectorLayer(buildings_layer_path,buildings_layer_name,"ogr")
-  
+
     # defines emission_points layer
     receiver_points_fields = QgsFields()
     receiver_points_fields.append(QgsField("id_pt", QVariant.Int))
@@ -60,17 +59,17 @@ def middle(bar, buildings_layer_path, receiver_points_layer_path, IDs_selected_r
     else:
         request = QgsFeatureRequest()
     buildings_feat_all = buildings_layer.getFeatures(request)
-    
+
     # creates SpatialIndex
     buildings_spIndex = QgsSpatialIndex()
     buildings_feat_all_dict = {}
     for buildings_feat in buildings_feat_all:
         buildings_spIndex.insertFeature(buildings_feat)
         buildings_feat_all_dict[buildings_feat.id()] = buildings_feat
-    
+
     # defines distanze_point
     distance_point = 0.1
-    
+
     # re-gets features from layer
     buildings_feat_all = buildings_layer.getFeatures(request)
     if len(IDs_selected_receiver) > 0:
@@ -104,25 +103,25 @@ def middle(bar, buildings_layer_path, receiver_points_layer_path, IDs_selected_r
         rect.setXMaximum( buildings_feat.geometry().boundingBox().xMaximum() + distance_point )
         rect.setYMinimum( buildings_feat.geometry().boundingBox().yMinimum() - distance_point )
         rect.setYMaximum( buildings_feat.geometry().boundingBox().yMaximum() + distance_point )
-    
+
         buildings_selection = buildings_spIndex.intersects(rect)
-        
+
         if len(buildings_pt) > 0:
             for i in range(0,len(buildings_pt)):
-                
+
                 buildings_pts = buildings_pt[i]
-        
+
                 ####
                 # start part to delete pseudo vertex
                 # this part it's different from the diffraction delete pseudo vertex part
                 pts_index_to_delete_list = []
                 m_delta = 0.01
-  
+
                 for ii in range(0,len(buildings_pts)-1):
-                        
+
                     x1 = buildings_pts[ii-1][0]
                     x2 = buildings_pts[ii][0]
-                    x3 = buildings_pts[ii+1][0]                    
+                    x3 = buildings_pts[ii+1][0]
                     y1 = buildings_pts[ii-1][1]
                     y2 = buildings_pts[ii][1]
                     y3 = buildings_pts[ii+1][1]
@@ -131,7 +130,7 @@ def middle(bar, buildings_layer_path, receiver_points_layer_path, IDs_selected_r
                     if ii == 0 and (x2 == x1 and y2 == y1):
                         x1 = buildings_pts[ii-2][0]
                         y1 = buildings_pts[ii-2][1]
-                        
+
                     # angular coefficient to find pseudo vertex
                     if x2 - x1 != 0 and x3 - x1 != 0:
                         m1 = ( y2 - y1 ) / ( x2 - x1 )
@@ -146,19 +145,19 @@ def middle(bar, buildings_layer_path, receiver_points_layer_path, IDs_selected_r
                             if ii == 0:
                                 pts_index_to_delete_list.append(len(buildings_pts)-1)
                                 buildings_pts.append(buildings_pts[ii+1])
-                            
+
                 # del pseudo vertex
                 pts_index_to_delete_list = sorted(pts_index_to_delete_list, reverse=True)
-                
+
                 for pt_index_to_del in pts_index_to_delete_list:
                     del buildings_pts[pt_index_to_del]
-                
+
                 # end part to delete pseudo vertex
 
-                        
+
                 # for to generate receiver points
                 for ii in range(0,len(buildings_pts)-1):
-                    
+
                     x1 = buildings_pts[ii][0]
                     x2 = buildings_pts[ii+1][0]
                     y1 = buildings_pts[ii][1]
@@ -167,7 +166,7 @@ def middle(bar, buildings_layer_path, receiver_points_layer_path, IDs_selected_r
 
                     xm = ( x1 + x2 )/2
                     ym = ( y1 + y2 )/2
-                
+
                     if y2 == y1:
                         dx = 0
                         dy = distance_point
@@ -179,42 +178,42 @@ def middle(bar, buildings_layer_path, receiver_points_layer_path, IDs_selected_r
                         m_p = -1/m
                         dx = sqrt((distance_point**2)/(1 + m_p**2))
                         dy = sqrt(((distance_point**2)*(m_p**2))/(1 + m_p**2))
-        
+
                     if (x2 >= x1 and y2 >= y1) or (x2 < x1 and y2 < y1):
                         pt1 = QgsPointXY(xm + dx, ym - dy)
                         pt2 = QgsPointXY(xm - dx, ym + dy)
                     if (x2 >= x1 and y2 < y1) or (x2 < x1 and y2 >= y1):
                         pt1 = QgsPointXY(xm + dx, ym + dy)
                         pt2 = QgsPointXY(xm - dx, ym - dy)
-                    
+
                     pt = QgsFeature()
-                    
+
                     # pt1, check if is in a building and eventually add it
                     pt.setGeometry(QgsGeometry.fromPointXY(pt1))
                     intersect = 0
                     for buildings_id in buildings_selection:
                         if buildings_feat_all_dict[buildings_id].geometry().intersects(pt.geometry()) == 1:
                             intersect = 1
-                            break 
-                    
+                            break
+
                     if intersect == 0:
                         pt.setAttributes([pt_id, buildings_feat.id(),facade_dist])
                         receiver_points_writer.addFeature(pt)
                         pt_id = pt_id + 1
-                    
+
                     # pt2, check if is in a building and eventually add it
                     pt.setGeometry(QgsGeometry.fromPointXY(pt2))
                     intersect = 0
                     for buildings_id in buildings_selection:
                         if buildings_feat_all_dict[buildings_id].geometry().intersects(pt.geometry()) == 1:
                             intersect = 1
-                            break 
-                    
+                            break
+
                     if intersect == 0:
                         pt.setAttributes([pt_id, buildings_feat.id(),facade_dist/totLen*100])
                         receiver_points_writer.addFeature(pt)
-                        pt_id = pt_id + 1                
-    
+                        pt_id = pt_id + 1
+
     del receiver_points_writer
     #print receiver_points_layer_path
     receiver_points_layer_name = os.path.splitext(os.path.basename(receiver_points_layer_path))[0]
@@ -222,31 +221,31 @@ def middle(bar, buildings_layer_path, receiver_points_layer_path, IDs_selected_r
     receiver_points_layer = QgsVectorLayer(receiver_points_layer_path, str(receiver_points_layer_name), "ogr")
 
     QgsProject.instance().addMapLayers([receiver_points_layer])
-    
-    
+
+
 def spaced(bar,buildings_layer_path,receiver_points_layer_path,spaced_pts_distance):
-    
+
     distance_from_facades = 0.1
 
     buildings_layer_name = os.path.splitext(os.path.basename(buildings_layer_path))[0]
     buildings_layer = QgsVectorLayer(buildings_layer_path,buildings_layer_name,"ogr")
-    
-    
+
+
     # cp building layer to delete all fields
     buildings_memory_layer = QgsVectorLayer("Polygon?crs=" + str(buildings_layer.crs().authid()), "polygon_memory_layer", "memory")
     buildings_memory_layer.dataProvider().addAttributes([])
-    
+
     buildings_feat_all = buildings_layer.dataProvider().getFeatures()
     buildings_feat_list = []
     for buildings_feat in buildings_feat_all:
         buildings_feat_list.append(buildings_feat)
 
-    buildings_memory_layer.dataProvider().addFeatures(buildings_feat_list)   
+    buildings_memory_layer.dataProvider().addFeatures(buildings_feat_list)
     buildings_memory_layer.updateExtents()
 
     # this is crazy: I had to add this line otherwise the first processing doesn't work...
     QgsProject.instance().addMapLayers([buildings_memory_layer])
-    
+
     bar.setValue(1)
 
     # this processing alg has as output['OUTPUT'] the layer
@@ -263,7 +262,7 @@ def spaced(bar,buildings_layer_path,receiver_points_layer_path,spaced_pts_distan
     # this processing alg has as output['OUTPUT'] the layer
     output = processing.run("qgis:polygonstolines", {'INPUT': output['OUTPUT'],
                                                      'OUTPUT': 'memory:'})
-    bar.setValue(50)    
+    bar.setValue(50)
 
     # this processing alg has as output['output'] the layer path...
     poly_to_lines = output['OUTPUT']
@@ -324,15 +323,12 @@ def spaced(bar,buildings_layer_path,receiver_points_layer_path,spaced_pts_distan
         to_add = True
 
         receiver_geom = receiver_memory_feat.geometry()
-        building_id_correct = None
 
         for buildings_id in buildings_selection:
             building_geom = buildings_feat_all_dict[buildings_id].geometry()
             intersectBuilding = QgsGeometry.intersects(receiver_geom, building_geom)
-            building_id_correct = buildings_id
             if intersectBuilding:
                 to_add = False
-                building_id_correct = None
                 break
 
         # picking the nearest building to the receiver point analysed
@@ -357,7 +353,7 @@ def spaced(bar,buildings_layer_path,receiver_points_layer_path,spaced_pts_distan
 
 
     del receiver_points_layer_writer
-    
+
     receiver_points_layer_name = os.path.splitext(os.path.basename(receiver_points_layer_path))[0]
     receiver_points_layer = QgsVectorLayer(receiver_points_layer_path, str(receiver_points_layer_name), "ogr")
 
@@ -514,5 +510,3 @@ def case2b(bar,buildings_layer_path,receiver_points_layer_path,IDs_selected_rece
     QgsProject.instance().addMapLayers([receiver_points_layer])
 
         # building_geom.lineLocatePoint(QgsGeometry().fromPointXY(1394677.00,4989762.05))
-
-

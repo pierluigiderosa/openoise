@@ -23,7 +23,6 @@
 
 #from PyQt4.QtCore import *
 from builtins import str
-from qgis.PyQt.QtCore import QObject
 
 from qgis.PyQt.QtWidgets import QDialog, QFileDialog
 from qgis.PyQt.QtWidgets import QDialogButtonBox
@@ -34,7 +33,8 @@ try:
 except ImportError:
     from qgis.core import QGis as Qgis
 from qgis.PyQt import uic
-import os,sys
+import os
+import sys
 import traceback
 
 #from math import *
@@ -55,13 +55,13 @@ from . import on_Settings
 
 
 class Dialog(QDialog,FORM_CLASS):
-    
+
     def __init__(self, iface):
         QDialog.__init__(self, iface.mainWindow())
         self.iface = iface
         # Set up the user interface from Designer.
         self.setupUi(self)
-                
+
         self.populateLayers()
         # self.populate_overlayLayer()
         # added only distances of 5 m
@@ -81,7 +81,7 @@ class Dialog(QDialog,FORM_CLASS):
         self.spaced_pts_comboBox.hide()
         self.case2b_radioButton.setChecked(0)
 
-        
+
         self.middle_pts_radioButton.toggled.connect(self.method_update)
         self.spaced_pts_radioButton.toggled.connect(self.method_update)
         self.case2b_radioButton.toggled.connect(self.method_update)
@@ -108,7 +108,7 @@ class Dialog(QDialog,FORM_CLASS):
         for space in spacing:
             self.resolution_comboBox.addItem(space)
         # self.resolution_comboBox.setCurrentIndex(4)
-    
+
     def populateLayers( self ):
         if Qgis.QGIS_VERSION_INT < 31401:
             self.buildings_layer_comboBox.clear()
@@ -164,7 +164,7 @@ class Dialog(QDialog,FORM_CLASS):
         else:
             self.gridpoint_lineEdit.setText(self.fileName[0])
 
-        pathFile = on_Settings.setOneSetting(
+        on_Settings.setOneSetting(
             'directory_last',
             os.path.dirname(self.gridpoint_lineEdit.text())
         )
@@ -176,15 +176,15 @@ class Dialog(QDialog,FORM_CLASS):
 
         if self.shapefileName is None or self.shapefileName == "":
             return
-            
+
         if str.find(self.shapefileName[0],".shp") == -1 and str.find(self.shapefileName[0],".SHP") == -1:
             self.receiver_layer_lineEdit.setText( self.shapefileName[0] + ".shp")
         else:
             self.receiver_layer_lineEdit.setText( self.shapefileName[0])
-       
+
         on_Settings.setOneSetting('directory_last',os.path.dirname(self.receiver_layer_lineEdit.text()))
-            
-    
+
+
     def method_update(self):
         '''
         function to deactivate the combobox to select the distances
@@ -213,21 +213,21 @@ class Dialog(QDialog,FORM_CLASS):
 
 
     def log_start(self):
-        
+
         global log_errors, log_errors_path_name
         path = os.path.abspath(__file__)
-        dir_path = os.path.dirname(path)        
+        dir_path = os.path.dirname(path)
         log_errors_path_name = os.path.join(dir_path,"log_CreateReceiverPoints_errors.txt")
         log_errors = open(log_errors_path_name,"w")
         log_errors.write(self.tr("opeNoise") + " - " + self.tr("Create Receiver or Grid Points") + " - " + self.tr("Errors") + "\n\n")
-        
-        
+
+
     def log_end(self):
 
-        log_errors.close()    
+        log_errors.close()
 
     def accept(self):
-      
+
         self.buttonBox.setEnabled( False )
 
         # check multipart for building layer
@@ -240,11 +240,11 @@ class Dialog(QDialog,FORM_CLASS):
             return
         elif self.receiver_layer_lineEdit.text() == "" or self.receiver_layer_lineEdit.text() == ".shp":
             QMessageBox.information(self, self.tr("opeNoise Map - Create Receiver or Grid Points"), self.tr("Please specify output receiver points layer"))
-            
+
             self.buttonBox.setEnabled( True )
             return
         else:
-            
+
             #buildings_layer = QgsProject.instance().mapLayersByName(self.buildings_layer_comboBox.currentText())[0]
             buildings_layer = self.buildings_layer_comboBox.currentLayer()
             if self.selected_receivers.isChecked():
@@ -259,19 +259,19 @@ class Dialog(QDialog,FORM_CLASS):
 
             buildings_layer_path = buildings_layer.source()
             receiver_points_layer_path = self.receiver_layer_lineEdit.text()
-            
+
             # writes the settings log file
             self.log_start()
-            
+
             self.time_start = datetime.now()
-            
+
             bar = self.progressBar
 
 
 
             try:
                 # CreateReceiverPoints
-            
+
                 if self.middle_pts_radioButton.isChecked():
                     on_CreateReceiverPoints.middle(bar,buildings_layer_path,receiver_points_layer_path,ID_selected_receiver)
                 # metodo rimosso dalla GUI
@@ -284,15 +284,15 @@ class Dialog(QDialog,FORM_CLASS):
 
                 run = 1
 
-            except:
+            except Exception:
                 error= traceback.format_exc()
                 log_errors.write(error)
                 run = 0
-                
+
             self.time_end = datetime.now()
 
             if run == 1:
-                log_errors.write(self.tr("No errors.") + "\n\n") 
+                log_errors.write(self.tr("No errors.") + "\n\n")
                 result_string = self.tr("Receiver points created with success.") + "\n\n" +\
                                 self.tr("Start: ") + self.time_start.strftime("%a %d/%b/%Y %H:%M:%S") + "\n" +\
                                 self.tr("End: ") + self.time_end.strftime("%a %d/%b/%Y %H:%M:%S") + "\n"+\
@@ -306,20 +306,20 @@ class Dialog(QDialog,FORM_CLASS):
                                 self.tr("Start: ") + self.time_start.strftime("%a %d/%b/%Y %H:%M:%S.%f") + "\n" +\
                                 self.tr("End: ") + self.time_end.strftime("%a %d/%b/%Y %H:%M:%S.%f") + "\n"+\
                                 self.tr("Duration: ") + str(self.duration())
-                                
+
                 QMessageBox.information(self, self.tr("opeNoise Map - Create Receiver or Grid Points"), self.tr(result_string))
-                
+
                 self.buttonBox.setEnabled( True )
 
-           
+
             self.log_end()
-        
-        
+
+
         self.progressBar.setValue(0)
         self.buttonBox.setEnabled( True )
 
         self.close()
-        
+
     def duration(self):
         duration = self.time_end - self.time_start
         giorni = duration.days
@@ -407,7 +407,7 @@ class Dialog(QDialog,FORM_CLASS):
 
         self.close()
 
-    
+
     def multipartCheck(self,layer):
         features = layer.getFeatures()
 
@@ -457,5 +457,3 @@ class Dialog(QDialog,FORM_CLASS):
         else:
             isMultipartEsri = True
         return isMultipartEsri
-
-    

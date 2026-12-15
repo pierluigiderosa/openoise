@@ -22,7 +22,6 @@
 """
 
 
-from PyQt5.QtWidgets import QMessageBox
 from qgis.PyQt.QtGui import QColor
 from qgis.core import  (QgsGraduatedSymbolRenderer,
                         QgsSymbol,
@@ -48,7 +47,7 @@ def renderizeXY(layer, field):
     mySymbol.setColor(QColor('#FFFFFF'))
     mySymbol.setOpacity(myOpacity)
     myRange = QgsRendererRange(0.1,34.4,mySymbol,"< 35 dB(A)")
-    myRangeList.append(myRange)    
+    myRangeList.append(myRange)
     # symbol
     mySymbol = QgsSymbol.defaultSymbol(layer.geometryType())
     mySymbol.setColor(QColor('#a0babf'))
@@ -109,11 +108,11 @@ def renderizeXY(layer, field):
     mySymbol.setOpacity(myOpacity)
     myRange = QgsRendererRange(79.5,150.0,mySymbol,"> 80 dB(A)")
     myRangeList.append(myRange)
-    
+
     myRenderer = QgsGraduatedSymbolRenderer('', myRangeList)
     myRenderer.setMode(QgsGraduatedSymbolRenderer.EqualInterval)
     myRenderer.setClassAttribute(myTargetField)
-    
+
     layer.setRenderer(myRenderer)
     #iface.legendInterface().refreshLayerSymbology(layer)
     #layer.reload()
@@ -122,7 +121,7 @@ def renderizeXY(layer, field):
     iface.layerTreeView().refreshLayerSymbology(layer.id())
 
 
-                        
+
 def render_old(layer,field):
 
     myTargetField = field
@@ -200,11 +199,11 @@ def render_old(layer,field):
     mySymbol.setAlpha(myOpacity)
     myRange = QgsRendererRange(80.0,150.0,mySymbol,"> 80 dB(A)")
     myRangeList.append(myRange)
-    
+
     myRenderer = QgsGraduatedSymbolRenderer('', myRangeList)
     myRenderer.setMode(QgsGraduatedSymbolRenderer.EqualInterval)
     myRenderer.setClassAttribute(myTargetField)
-    
+
 
     layer.setRenderer(myRenderer)
     #iface.legendInterface().refreshLayerSymbology(layer)

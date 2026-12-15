@@ -27,7 +27,7 @@ from builtins import object
 from math import log10
 import numpy
 import os
-import xml.etree.ElementTree as ET
+from . import on_SafeXml as ET
 
 
 class CNOSSOS(object):
@@ -43,11 +43,11 @@ class CNOSSOS(object):
         self.temperature = self.input_dict['temperature']
         try:
             self.slope = (self.input_dict['slope']) / 100.
-        except:
+        except Exception:
             self.slope = 0
         try:
             self.surface = self.input_dict['surface'].upper()
-        except:
+        except Exception:
             self.surface = '0'
 
         path = os.path.abspath(__file__)

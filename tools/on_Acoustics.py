@@ -726,7 +726,7 @@ class Diffraction3D(object):
             else:
                 Att = 0
                 Att_dic[band] = round(Att, 2)
-         
+
         return Att_dic
 
 
