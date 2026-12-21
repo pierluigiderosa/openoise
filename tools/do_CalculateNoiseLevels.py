@@ -643,15 +643,15 @@ class Dialog(QDialog,NoiseLevel_ui):
             if self.has_invalid_heights(self.receivers_layer_comboBox.currentLayer(),
                                         self.field_height_receiver.currentField()):
                 QMessageBox.information(self, self.tr("opeNoise Map - Calculate Noise Levels"),
-                                        self.tr("<b> ≤0 or NULL values</b> are present in the buildings height attribute table"
-                                                "Please check and correct them"))
+                                        self.tr("<b>≤0 or NULL values</b> are present in the receivers height "
+                                                "attribute table. Please check and correct them"))
                 return False
 
         if self.buildings_layer_checkBox.isChecked() and self.height_building_check.isChecked():
             if self.has_invalid_heights(self.buildings_layer_comboBox.currentLayer(),
                                         self.field_height_building.currentField()):
                 QMessageBox.information(self, self.tr("opeNoise Map - Calculate Noise Levels"),
-                                        self.tr("<b> ≤0 or NULL values</b> are present in the buildings height"
+                                        self.tr("<b>≤0 or NULL values</b> are present in the buildings height "
                                                 "attribute table. Please check and correct them"))
                 return False
 
