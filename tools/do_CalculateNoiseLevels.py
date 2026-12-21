@@ -643,7 +643,7 @@ class Dialog(QDialog,NoiseLevel_ui):
             if self.has_invalid_heights(self.receivers_layer_comboBox.currentLayer(),
                                         self.field_height_receiver.currentField()):
                 QMessageBox.information(self, self.tr("opeNoise Map - Calculate Noise Levels"),
-                                        self.tr("<b>≤0 or NULL values</b> are present in the receivers height "
+                                        self.tr("<b>≤0 or NULL values</b> are present in the receiver points height "
                                                 "attribute table. Please check and correct them"))
                 return False
 
