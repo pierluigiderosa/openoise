@@ -643,15 +643,15 @@ class Dialog(QDialog,NoiseLevel_ui):
             if self.has_invalid_heights(self.receivers_layer_comboBox.currentLayer(),
                                         self.field_height_receiver.currentField()):
                 QMessageBox.information(self, self.tr("opeNoise Map - Calculate Noise Levels"),
-                                        self.tr("<b>Zero or NULL values</b> are present in the attribute table "
-                                                "of the receiver height layers. Please check and correct them"))
+                                        self.tr("<b> ≤0 or NULL values</b> are present in the buildings height attribute table"
+                                                "Please check and correct them"))
                 return False
 
         if self.buildings_layer_checkBox.isChecked() and self.height_building_check.isChecked():
             if self.has_invalid_heights(self.buildings_layer_comboBox.currentLayer(),
                                         self.field_height_building.currentField()):
                 QMessageBox.information(self, self.tr("opeNoise Map - Calculate Noise Levels"),
-                                        self.tr("<b>Zero or NULL values</b> are present in the building height "
+                                        self.tr("<b> ≤0 or NULL values</b> are present in the buildings height"
                                                 "attribute table. Please check and correct them"))
                 return False
 
@@ -1050,7 +1050,9 @@ class Dialog(QDialog,NoiseLevel_ui):
                 self.height_receiver_check.setChecked(1)
                 self.field_height_receiver.setEnabled(True)
                 self.field_height_receiver.setField(settings['custom3dfield'])
-
+            else:
+                self.height_receiver_check.setChecked(0)
+                self.field_height_receiver.setEnabled(False)
 
             if settings['implementation_roads'] is not None:
                 self.sources_roads_layer_checkBox.setEnabled(True)
@@ -1071,21 +1073,30 @@ class Dialog(QDialog,NoiseLevel_ui):
                 self.buildings_layer_label2.setEnabled(True)
                 idx = self.buildings_layer_comboBox.findText(settings['buildings_name'])
                 self.buildings_layer_comboBox.setCurrentIndex(idx)
+            else:
+                self.buildings_layer_checkBox.setChecked(0)
 
             #skip diffraction
             if settings['skip_diffraction'] == "True":
                 self.skip_diffraction_checkBox.setChecked(1)
                 self.diff_rays_layer_checkBox.setEnabled(False)
+            else:
+                self.skip_diffraction_checkBox.setChecked(0)
 
             # save emission in input layer
             if settings['save_emission'] == "True":
                 self.saveEmissionCheckBox.setChecked(1)
+            else:
+                self.saveEmissionCheckBox.setChecked(0)
 
             # 3D setting
             if settings['threedglobal'] == "True":
                 self.height_building_check.setChecked(1)
                 self.field_height_building.setEnabled(True)
                 self.field_height_building.setField(settings['field3D'])
+            else:
+                self.height_building_check.setChecked(0)
+                self.field_height_building.setEnabled(False)
 
 
             # research ray
@@ -1107,6 +1118,8 @@ class Dialog(QDialog,NoiseLevel_ui):
                     self.L_day_penalty_spinBox.setValue(int(settings['day_penalty']))
                     self.L_eve_penalty_spinBox.setValue(int(settings['eve_penalty']))
                     self.L_nig_penalty_spinBox.setValue(int(settings['nig_penalty']))
+            else:
+                self.L_den_checkBox.setChecked(0)
 
             # rays
             if settings['rays_path'] is not None:
@@ -1138,6 +1151,11 @@ class Dialog(QDialog,NoiseLevel_ui):
 
 
     def reload_last_settings(self):
+
+        if not on_Settings.lastSettingsAvailable():
+            QMessageBox.information(self, self.tr("opeNoise Map - Calculate Noise Levels"),
+                                    self.tr("No last settings available: run a calculation first"))
+            return
 
         on_Settings.copyLastSettingsToSettings()
         self.reload_settings()

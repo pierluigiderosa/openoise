@@ -393,6 +393,22 @@ def copyLastSettingsToSettings():
 
     copyfile(settings_last_path,settings_path)
 
+def lastSettingsAvailable():
+    '''
+    True if on_SettingsLast.xml contains the settings of a previous calculation
+    (the receivers layer is always saved by a calculation)
+    '''
+    currentPath = os.path.dirname(__file__)
+    settings_last_path = os.path.join(currentPath, 'on_SettingsLast.xml')
+    if not os.path.isfile(settings_last_path):
+        return False
+    try:
+        settingsFile = ET.parse(settings_last_path)
+    except Exception:
+        return False
+    receivers_name = settingsFile.find(keys_traduction()['receivers_name'])
+    return receivers_name is not None and bool((receivers_name.text or '').strip())
+
 def copySettingsToLastSettings():
 
     currentPath = os.path.dirname(__file__)
