@@ -18,7 +18,7 @@
  ***************************************************************************/
 """
 
-from qgis.core import QgsMapLayerProxyModel
+from qgis.core import QgsMapLayerProxyModel, QgsFieldProxyModel
 
 try:
     from qgis.core import Qgis
@@ -57,6 +57,8 @@ class Dialog(QDialog, FORM_CLASS):
         if Qgis.QGIS_VERSION_INT < 31401:
             self.layerTOrasterize_ComboBox.clear()
         self.layerTOrasterize_ComboBox.setFilters(QgsMapLayerProxyModel.PointLayer)
+        # the noise level must be a numeric field
+        self.fieldsLayer_ComboBox.setFilters(QgsFieldProxyModel.Numeric)
         self.fieldsLayer_ComboBox.setLayer(self.layerTOrasterize_ComboBox.currentLayer())
 
 
@@ -150,6 +152,11 @@ class Dialog(QDialog, FORM_CLASS):
                                     self.tr("Please specify grid receiver points layer"))
             return
 
+        if self.fieldsLayer_ComboBox.currentField() == "":
+            QMessageBox.information(self, self.tr("opeNoise Map - Create Grid tool"),
+                                    self.tr("Please specify a numeric field containing the noise level"))
+            return
+
         if self.isoline_lineEdit.text() == "" or self.isoline_lineEdit.text() == ".shp":
             QMessageBox.information(self, self.tr("opeNoise Map - Create Grid tool"),
                                     self.tr("Please specify output layer for contours level"))
@@ -163,7 +170,7 @@ class Dialog(QDialog, FORM_CLASS):
         resolution = 5
         layerTOrasterize = self.layerTOrasterize_ComboBox.currentLayer()
         layerTOrasterize_path = layerTOrasterize.source()
-        field = self.fieldsLayer_ComboBox.currentText()
+        field = self.fieldsLayer_ComboBox.currentField()
 
         # raster = self.rasterISOL_ComboBox.currentLayer()
         # raster_path = raster.source()
